@@ -1,0 +1,42 @@
+{
+  "blabla": {
+    "password": "bla12345",
+    "balance": 500
+  },
+  "lalay": {
+    "password": "lalay1",
+    "balance": 400
+  },
+  "bagas": {
+    "password": "bagas",
+    "balance": 400
+  },
+  "baner": {
+    "password": "baner",
+    "balance": 60
+  },
+  "lili": {
+    "password": "lili",
+    "balance": 0
+  },
+  "Tex": {
+    "password": "nendi123#",
+    "balance": 11
+  },
+  "Ryujin": {
+    "password": "Ryujin",
+    "balance": 0
+  },
+  "Jawa": {
+    "password": "riko902#",
+    "balance": 305
+  },
+  "LEOISREAL": {
+    "password": "THESSA2005",
+    "balance": 5
+  },
+  "Loy": {
+    "password": "Irfan0507.",
+    "balance": 1700
+  }
+}

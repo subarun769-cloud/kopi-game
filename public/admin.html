@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>👑 PANEL CONTROL CENTER CASINO</title>
+    <style>
+        body { font-family: sans-serif; background: #0a0a0c; color: white; padding: 20px; }
+        .card { background: #141419; border: 1px solid #2d2d37; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #2d2d37; text-align: left; }
+        button { background: #ffb703; border: none; padding: 6px 12px; cursor: pointer; font-weight: bold; border-radius: 4px; }
+        input { padding: 8px; border-radius: 4px; border: 1px solid #333; background: #222; color: white; }
+    </style>
+</head>
+<body>
+    <h1>👑 CONTROL CENTER (VERCEL SERVERLESS)</h1>
+    <button onclick="window.location.href='index.html'" style="background:#555; color:white; margin-bottom:15px;">< Kembali Ke Game</button>
+    
+    <div class="card">
+        <h3>💰 Manipulasi Saldo Player</h3>
+        <input type="text" id="t-user" placeholder="Username">
+        <input type="number" id="t-amount" placeholder="Jumlah DL" style="width:80px;">
+        <button onclick="adjustBalance('add')">Tambah</button>
+        <button onclick="adjustBalance('sub')" style="background:#ef233c; color:white;">Kurangi</button>
+    </div>
+
+    <div class="card">
+        <h3>👥 Daftar Pengguna & Status Banned</h3>
+        <table>
+            <thead><tr><th>User</th><th>Saldo</th><th>Opsi Actions</th></tr></thead>
+            <tbody id="adm-users"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>📥 Antrian Request Withdraw Player</h3>
+        <div id="adm-wd"></div>
+    </div>
+
+<script>
+    function loadData() {
+        let users = JSON.parse(localStorage.getItem('vercel_users')) || {};
+        let tbody = document.getElementById('adm-users');
+        tbody.innerHTML = '';
+        Object.keys(users).forEach(u => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${u}</b> ${users[u].isBanned ? '<span style="color:#ef233c">[BANNED]</span>' : ''}</td>
+                <td style="color:#ffb703">${users[u].balance} DL</td>
+                <td><button onclick="toggleBan('${u}')" style="background:${users[u].isBanned?'#38b000':'#ef233c'}; color:white">${users[u].isBanned ? 'Unban' : 'Ban'}</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        let queue = JSON.parse(localStorage.getItem('vercel_wd_queue')) || [];
+        let wdDiv = document.getElementById('adm-wd');
+        wdDiv.innerHTML = queue.length === 0 ? '<p>Tidak ada antrian.</p>' : '';
+        queue.forEach((q, idx) => {
+            let d = document.createElement('div');
+            d.style = "background:#1a1a24; padding:10px; margin-bottom:5px; border-radius:4px; display:flex; justify-content:between; align-items:center;";
+            d.innerHTML = `
+                <div style="flex-grow:1;">👤 <b>${q.username}</b> | 💰 <b>${q.amount} DL</b> ke world 🌐 <b>${q.worldName}</b> <small style="color:#777">(${q.time})</small></div>
+                <button onclick="clearWd(${idx})" style="background:#38b000; color:white;">Selesai / Cairkan</button>
+            `;
+            wdDiv.appendChild(d);
+        });
+    }
+
+    function adjustBalance(type) {
+        let u = document.getElementById('t-user').value.trim();
+        let amt = parseInt(document.getElementById('t-amount').value);
+        let users = JSON.parse(localStorage.getItem('vercel_users')) || {};
+        if(!users[u] || isNaN(amt)) return alert('User tidak ada atau jumlah salah!');
+        
+        if(type === 'add') users[u].balance += amt;
+        else users[u].balance = Math.max(0, users[u].balance - amt);
+        
+        localStorage.setItem('vercel_users', JSON.stringify(users));
+        loadData();
+    }
+
+    function toggleBan(u) {
+        let users = JSON.parse(localStorage.getItem('vercel_users')) || {};
+        users[u].isBanned = !users[u].isBanned;
+        localStorage.setItem('vercel_users', JSON.stringify(users));
+        loadData();
+    }
+
+    function clearWd(idx) {
+        let queue = JSON.parse(localStorage.getItem('vercel_wd_queue')) || [];
+        queue.splice(idx, 1);
+        localStorage.setItem('vercel_wd_queue', JSON.stringify(queue));
+        loadData();
+    }
+
+    // Auto Refresh data admin tiap 2 detik
+    setInterval(loadData, 2000);
+    window.onload = loadData;
+</script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ CASINO ULTRA LUXURY VERCEL ⚡</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --panel-bg: #141419;
+            --neon-gold: #ffb703;
+            --text-light: #e2e8f0;
+            --danger: #ef233c;
+            --success: #38b000;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0; padding: 20px;
+            text-align: center;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .card { background: var(--panel-bg); border: 1px solid #2d2d37; border-radius: 12px; padding: 20px; margin-bottom: 20px; text-align: left; }
+        h1, h2, h3, p { text-align: center; }
+        input, button, select { padding: 12px; margin: 5px; border-radius: 6px; border: 1px solid #3a3a4a; background: #1a1a24; color: white; box-sizing: border-box; }
+        input { width: calc(100% - 14px); }
+        button { background: linear-gradient(135deg, var(--neon-gold), #fb8500); color: black; font-weight: bold; cursor: pointer; border: none; }
+        button:hover { transform: translateY(-1px); }
+        
+        /* Mines Grid */
+        .grid-mines { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-width: 300px; margin: 15px auto; }
+        
+        /* Tower Grid */
+        .tower-container { display: flex; flex-direction: column-reverse; gap: 8px; max-width: 300px; margin: 15px auto; }
+        .tower-row { display: flex; gap: 5px; justify-content: center; padding: 5px; border-radius: 6px; }
+        .tower-row.active { background: rgba(255, 183, 3, 0.1); border: 1px dashed var(--neon-gold); }
+        
+        .cell { width: 54px; height: 54px; background: #23232f; border: 1px solid #3a3a4a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; cursor: pointer; user-select: none; }
+        .cell.disabled { cursor: not-allowed; opacity: 0.6; }
+        
+        .flex-group { display: flex; justify-content: center; gap: 10px; align-items: center; }
+        .leaderboard-list, .feed-list { list-style: none; padding: 0; }
+        .leaderboard-list li, .feed-list li { background: #1a1a24; padding: 10px; margin: 5px 0; border-radius: 6px; border-left: 4px solid var(--neon-gold); display: flex; justify-content: space-between; }
+        .feed-list li.win { border-left-color: var(--success); }
+        .feed-list li.lose { border-left-color: var(--danger); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚡ LUXURY CASINO VERCEL ⚡</h1>
+
+    <!-- AUTH PANEL -->
+    <div id="auth-panel" class="card">
+        <h3>Masuk / Daftar Akun</h3>
+        <input type="text" id="username" placeholder="Username"><br>
+        <input type="password" id="password" placeholder="Password"><br>
+        <div class="flex-group">
+            <button onclick="handleAuth('login')">Masuk (Login)</button>
+            <button onclick="handleAuth('register')" style="background:#4a4a5a; color:white;">Daftar Akun Baru</button>
+        </div>
+        <p style="font-size: 12px; color: #777; text-align: center; margin-top: 15px;">*Gunakan username "admin" untuk masuk ke panel kontrol.</p>
+    </div>
+
+    <!-- GAME PANEL -->
+    <div id="game-panel" class="card" style="display:none;">
+        <h2>Halo, <span id="display-user">Player</span>!</h2>
+        <h3 style="color:var(--neon-gold);">Saldo Anda: <span id="display-balance">500</span> DL</h3>
+        <hr style="border-color:#2d2d37;">
+
+        <!-- MINES GAME -->
+        <h3>💣 GAME MINES PREMIUM</h3>
+        <div class="flex-group">
+            <input type="number" id="bet-amount" placeholder="Taruhan" value="10" style="width:100px; margin:0;">
+            <select id="bomb-count" style="margin:0;">
+                <option value="3">3 Bom</option>
+                <option value="5">5 Bom</option>
+                <option value="10">10 Bom</option>
+            </select>
+            <button id="btn-start-mines" onclick="startMines()">Mulai</button>
+            <button id="btn-cashout-mines" onclick="cashoutMines()" style="background:var(--success); color:white; display:none;">Cashout</button>
+        </div>
+        <p id="mines-status" style="font-weight: bold; color: var(--neon-gold);"></p>
+        <div class="grid-mines" id="mines-board"></div>
+
+        <hr style="border-color:#2d2d37;">
+
+        <!-- TOWER GAME -->
+        <h3>🗼 GAME TOWER LUXURY</h3>
+        <div class="flex-group">
+            <input type="number" id="tower-bet" placeholder="Taruhan" value="10" style="width:100px; margin:0;">
+            <select id="tower-diff" style="margin:0;">
+                <option value="ez">Mudah (4 Kotak)</option>
+                <option value="hard">Sulit (3 Kotak)</option>
+            </select>
+            <button id="btn-start-tower" onclick="startTower()">Mulai</button>
+            <button id="btn-cashout-tower" onclick="cashoutTower()" style="background:var(--success); color:white; display:none;">Cashout</button>
+        </div>
+        <p id="tower-status" style="font-weight: bold; color: var(--neon-gold);"></p>
+        <div class="tower-container" id="tower-board"></div>
+
+        <hr style="border-color:#2d2d37;">
+
+        <!-- COIN FLIP GAME -->
+        <h3>🪙 COIN FLIP</h3>
+        <div class="flex-group">
+            <input type="number" id="coin-bet" placeholder="Taruhan" value="10" style="width:100px; margin:0;">
+            <select id="coin-choice" style="margin:0;">
+                <option value="angka">Angka</option>
+                <option value="gambar">Gambar</option>
+            </select>
+            <button onclick="playCoinFlip()">Lempar Koin</button>
+        </div>
+        <p id="coin-status" style="font-weight: bold;"></p>
+
+        <hr style="border-color:#2d2d37;">
+
+        <!-- WITHDRAW PANEL -->
+        <h3>📥 Tarik Saldo (Withdraw)</h3>
+        <input type="number" id="wd-amount" placeholder="Jumlah DL"><br>
+        <input type="text" id="wd-world" placeholder="Nama World GT"><br>
+        <div class="flex-group">
+            <button onclick="requestWithdraw()" style="background:var(--success); color:white;">Kirim Request WD</button>
+            <button onclick="logout()" style="background:var(--danger); color:white;">Keluar</button>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD & FEED -->
+    <div class="card">
+        <h3>🏆 TOP 5 LEADERBOARD</h3>
+        <ul id="leaderboard-ui" class="leaderboard-list"></ul>
+    </div>
+
+    <div class="card">
+        <h3>⏱️ LIVE FEED PERMAINAN</h3>
+        <ul id="live-feed-ui" class="feed-list"></ul>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let activeMines = null;
+    let activeTower = null;
+
+    // Database pembantu menggunakan LocalStorage
+    function getUsers() { return JSON.parse(localStorage.getItem('vercel_users')) || {}; }
+    function saveUsers(users) { localStorage.setItem('vercel_users', JSON.stringify(users)); }
+    function getFeeds() { return JSON.parse(localStorage.getItem('vercel_feeds')) || []; }
+    function saveFeed(feed) {
+        let feeds = getFeeds();
+        feeds.unshift(feed);
+        if(feeds.length > 8) feeds.pop();
+        localStorage.setItem('vercel_feeds', JSON.stringify(feeds));
+        renderFeeds();
+    }
+
+    function initApp() {
+        renderLeaderboard();
+        renderFeeds();
+    }
+
+    function updateUI() {
+        if(currentUser) {
+            document.getElementById('auth-panel').style.display = 'none';
+            document.getElementById('game-panel').style.display = 'block';
+            document.getElementById('display-user').innerText = currentUser;
+            let users = getUsers();
+            document.getElementById('display-balance').innerText = users[currentUser].balance;
+        } else {
+            document.getElementById('auth-panel').style.display = 'block';
+            document.getElementById('game-panel').style.display = 'none';
+        }
+        renderLeaderboard();
+    }
+
+    function handleAuth(type) {
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value;
+        if(!user || !pass) return alert('Isi data terlebih dahulu!');
+        if(user.toLowerCase() === 'admin') {
+            if(pass === "admin002") {
+                window.location.href = 'admin.html';
+                return;
+            } else { return alert('Password admin salah!'); }
+        }
+
+        let users = getUsers();
+        if(type === 'register') {
+            if(users[user]) return alert('Username sudah terdaftar!');
+            users[user] = { password: pass, balance: 500, isBanned: false };
+            saveUsers(users);
+            alert('Registrasi sukses! Silakan login.');
+        } else {
+            if(!users[user] || users[user].password !== pass) return alert('Username/Password salah!');
+            if(users[user].isBanned) return alert('❌ Akun Anda telah di-banned!');
+            currentUser = user;
+            updateUI();
+        }
+    }
+
+    // GAME MINES LOGIC
+    function startMines() {
+        let users = getUsers();
+        let bet = parseInt(document.getElementById('bet-amount').value);
+        let bombCount = parseInt(document.getElementById('bomb-count').value);
+
+        if(users[currentUser].balance < bet || bet <= 0) return alert('Saldo tidak cukup!');
+        
+        users[currentUser].balance -= bet;
+        saveUsers(users);
+        updateUI();
+
+        let board = Array(25).fill('diamond');
+        let placed = 0;
+        while(placed < bombCount) {
+            let r = Math.floor(Math.random() * 25);
+            if(board[r] !== 'mine') { board[r] = 'mine'; placed++; }
+        }
+
+        activeMines = { bet, bombCount, board, opened: 0, mult: 1.0 };
+        document.getElementById('btn-start-mines').style.display = 'none';
+        document.getElementById('btn-cashout-mines').style.display = 'inline-block';
+        document.getElementById('mines-status').innerText = "Cari Diamond 💎, Hindari Bom 💣!";
+
+        const boardDiv = document.getElementById('mines-board');
+        boardDiv.innerHTML = '';
+        for(let i=0; i<25; i++) {
+            let cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.onclick = () => revealMinesCell(i, cell);
+            boardDiv.appendChild(cell);
+        }
+    }
+
+    function revealMinesCell(idx, cell) {
+        if(!activeMines || cell.innerText !== '') return;
+
+        if(activeMines.board[idx] === 'mine') {
+            cell.innerText = '💣';
+            cell.style.background = 'var(--danger)';
+            saveFeed({ username: currentUser, game: 'Mines 💣', bet: activeMines.bet, status: 'Lose', profit: 0 });
+            alert('BOOM! Anda terkena bom.');
+            endMinesGame();
+        } else {
+            cell.innerText = '💎';
+            cell.style.background = '#1e3a1e';
+            activeMines.opened++;
+            activeMines.mult += (0.04 * activeMines.bombCount);
+            document.getElementById('mines-status').innerText = `Mult: ${activeMines.mult.toFixed(2)}x | Profit: ${Math.floor(activeMines.bet * activeMines.mult)} DL`;
+        }
+    }
+
+    function cashoutMines() {
+        if(!activeMines) return;
+        let win = Math.floor(activeMines.bet * activeMines.mult);
+        let users = getUsers();
+        users[currentUser].balance += win;
+        saveUsers(users);
+        saveFeed({ username: currentUser, game: 'Mines 💎', bet: activeMines.bet, status: 'Win', profit: (win - activeMines.bet) });
+        alert(`🎉 Sukses mengambil profit: +${win} DL`);
+        endMinesGame();
+    }
+
+    function endMinesGame() {
+        activeMines = null;
+        document.getElementById('btn-start-mines').style.display = 'inline-block';
+        document.getElementById('btn-cashout-mines').style.display = 'none';
+        document.getElementById('mines-board').innerHTML = '';
+        document.getElementById('mines-status').innerText = '';
+        updateUI();
+    }
+
+    // GAME TOWER LOGIC
+    function startTower() {
+        let users = getUsers();
+        let bet = parseInt(document.getElementById('tower-bet').value);
+        let diff = document.getElementById('tower-diff').value;
+
+        if(users[currentUser].balance < bet || bet <= 0) return alert('Saldo tidak cukup!');
+        
+        users[currentUser].balance -= bet;
+        saveUsers(users);
+        updateUI();
+
+        let size = diff === 'ez' ? 4 : 3;
+        let growth = diff === 'ez' ? 1.25 : 1.45;
+        let config = [];
+        for(let i=0; i<5; i++) {
+            let r = Array(size).fill('safe');
+            r[Math.floor(Math.random() * size)] = 'bomb';
+            config.push(r);
+        }
+
+        activeTower = { bet, config, currentFloor: 0, mult: 1.0, growth, size };
+        document.getElementById('btn-start-tower').style.display = 'none';
+        document.getElementById('btn-cashout-tower').style.display = 'inline-block';
+        
+        renderTowerBoard();
+    }
+
+    function renderTowerBoard() {
+        const board = document.getElementById('tower-board');
+        board.innerHTML = '';
+        document.getElementById('tower-status').innerText = `Lantai: ${activeTower.currentFloor}/5 | Mult: ${activeTower.mult.toFixed(2)}x`;
+
+        for(let f=0; f<5; f++) {
+            let rowDiv = document.createElement('div');
+            rowDiv.className = `tower-row ${f === activeTower.currentFloor ? 'active' : ''}`;
+            for(let t=0; t<activeTower.size; t++) {
+                let cell = document.createElement('div');
+                cell.className = 'cell';
+                if(f !== activeTower.currentFloor) cell.classList.add('disabled');
+                cell.onclick = () => chooseTowerTile(f, t, cell);
+                rowDiv.appendChild(cell);
+            }
+            board.appendChild(rowDiv);
+        }
+    }
+
+    function chooseTowerTile(floor, tileIdx, cell) {
+        if(!activeTower || floor !== activeTower.currentFloor) return;
+
+        if(activeTower.config[floor][tileIdx] === 'bomb') {
+            cell.innerText = '💥';
+            cell.style.background = 'var(--danger)';
+            saveFeed({ username: currentUser, game: 'Tower 💥', bet: activeTower.bet, status: 'Lose', profit: 0 });
+            alert('Lantai Meledak! Taruhan hangus.');
+            endTowerGame();
+        } else {
+            cell.innerText = '👑';
+            cell.style.background = '#1e3a1e';
+            activeTower.currentFloor++;
+            activeTower.mult *= activeTower.growth;
+
+            if(activeTower.currentFloor === 5) {
+                let win = Math.floor(activeTower.bet * activeTower.mult);
+                let users = getUsers();
+                users[currentUser].balance += win;
+                saveUsers(users);
+                saveFeed({ username: currentUser, game: 'Tower 👑', bet: activeTower.bet, status: 'Win', profit: (win - activeTower.bet) });
+                alert(`🏆 Menang Sempurna! Anda memanjat menara: +${win} DL`);
+                endTowerGame();
+            } else {
+                renderTowerBoard();
+            }
+        }
+    }
+
+    function cashoutTower() {
+        if(!activeTower) return;
+        let win = Math.floor(activeTower.bet * activeTower.mult);
+        let users = getUsers();
+        users[currentUser].balance += win;
+        saveUsers(users);
+        saveFeed({ username: currentUser, game: 'Tower 🗼', bet: activeTower.bet, status: 'Win', profit: (win - activeTower.bet) });
+        alert(`💰 Sukses membawa pulang profit: +${win} DL`);
+        endTowerGame();
+    }
+
+    function endTowerGame() {
+        activeTower = null;
+        document.getElementById('btn-start-tower').style.display = 'inline-block';
+        document.getElementById('btn-cashout-tower').style.display = 'none';
+        document.getElementById('tower-board').innerHTML = '';
+        document.getElementById('tower-status').innerText = '';
+        updateUI();
+    }
+
+    // GAME COIN FLIP LOGIC
+    function playCoinFlip() {
+        let users = getUsers();
+        let bet = parseInt(document.getElementById('coin-bet').value);
+        let choice = document.getElementById('coin-choice').value;
+
+        if(users[currentUser].balance < bet || bet <= 0) return alert('Saldo kurang!');
+
+        users[currentUser].balance -= bet;
+        let res = Math.random() < 0.5 ? 'angka' : 'gambar';
+        let won = choice === res;
+        let winAmount = won ? Math.floor(bet * 2) : 0;
+
+        if(won) {
+            users[currentUser].balance += winAmount;
+            document.getElementById('coin-status').style.color = 'var(--success)';
+            document.getElementById('coin-status').innerText = `Koin: [${res.toUpperCase()}] | Kamu Menang +${bet} DL!`;
+            saveFeed({ username: currentUser, game: 'CoinFlip 🪙', bet, status: 'Win', profit: bet });
+        } else {
+            document.getElementById('coin-status').style.color = 'var(--danger)';
+            document.getElementById('coin-status').innerText = `Koin: [${res.toUpperCase()}] | Kamu Kalah!`;
+            saveFeed({ username: currentUser, game: 'CoinFlip 🪙', bet, status: 'Lose', profit: 0 });
+        }
+        saveUsers(users);
+        updateUI();
+    }
+
+    // SYSTEM UTILITY
+    function requestWithdraw() {
+        let amount = parseInt(document.getElementById('wd-amount').value);
+        let world = document.getElementById('wd-world').value.trim();
+        let users = getUsers();
+
+        if(isNaN(amount) || amount <= 0 || !world) return alert('Data input tidak valid!');
+        if(users[currentUser].balance < amount) return alert('Saldo kurang!');
+
+        users[currentUser].balance -= amount;
+        saveUsers(users);
+
+        let queue = JSON.parse(localStorage.getItem('vercel_wd_queue')) || [];
+        queue.push({ username: currentUser, amount, worldName: world, time: new Date().toLocaleTimeString('id-ID') });
+        localStorage.setItem('vercel_wd_queue', JSON.stringify(queue));
+
+        alert(`✅ Permintaan Tarik ${amount} DL di world [${world}] sukses dikirim ke antrean Admin.`);
+        updateUI();
+    }
+
+    function renderLeaderboard() {
+        let users = getUsers();
+        let list = Object.keys(users).map(u => ({ name: u, balance: users[u].balance }))
+            .sort((a,b) => b.balance - a.balance).slice(0, 5);
+        
+        let lbUi = document.getElementById('leaderboard-ui');
+        lbUi.innerHTML = list.map((p, idx) => `<li><span>#${idx+1} <b>${p.name}</b></span> <span style="color:var(--neon-gold)">${p.balance} DL</span></li>`).join('');
+    }
+
+    function renderFeeds() {
+        let feeds = getFeeds();
+        document.getElementById('live-feed-ui').innerHTML = feeds.map(f => 
+            `<li class="${f.status.toLowerCase()}">
+                <span>👤 <b>${f.username}</b> bermain <b>${f.game}</b></span>
+                <span>Membet: <b>${f.bet}</b> | Profit: <b style="color:${f.profit > 0 ? 'var(--success)':'#aaa'}">+${f.profit} DL</b></span>
+            </li>`
+        ).join('');
+    }
+
+    function logout() { currentUser = null; updateUI(); }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
